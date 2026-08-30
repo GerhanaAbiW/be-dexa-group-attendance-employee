@@ -1,0 +1,22 @@
+meta {
+  name: Update Profile
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/profile
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "phoneNumber": "081234567891",
+    "photoUrl": "https://images.example.com/employee.jpg"
+  }
+}

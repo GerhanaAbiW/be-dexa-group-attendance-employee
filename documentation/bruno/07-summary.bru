@@ -1,0 +1,15 @@
+meta {
+  name: Attendance Summary
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/v1/attendances/summary?from=2026-08-01&to=2026-08-29
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

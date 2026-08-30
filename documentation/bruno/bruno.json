@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "Dexa Attendance Employee API",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

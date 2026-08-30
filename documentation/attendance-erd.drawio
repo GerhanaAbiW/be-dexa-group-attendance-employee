@@ -1,0 +1,22 @@
+<mxfile host="app.diagrams.net" modified="2026-08-29T00:00:00.000Z" agent="Codex" version="24.7.17">
+  <diagram id="attendance-erd" name="Attendance ERD">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="employees" value="&lt;b&gt;employees&lt;/b&gt;&lt;hr/&gt;PK id: UUID&lt;br/&gt;UQ email: TEXT&lt;br/&gt;password_hash: TEXT&lt;br/&gt;name: TEXT&lt;br/&gt;position: TEXT&lt;br/&gt;phone_number: TEXT?&lt;br/&gt;photo_url: TEXT?&lt;br/&gt;is_active: BOOLEAN&lt;br/&gt;created_at: TIMESTAMP&lt;br/&gt;updated_at: TIMESTAMP" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacing=10;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="120" y="120" width="300" height="290" as="geometry" />
+        </mxCell>
+        <mxCell id="attendance" value="&lt;b&gt;attendance_records&lt;/b&gt;&lt;hr/&gt;PK id: UUID&lt;br/&gt;FK employee_id: UUID&lt;br/&gt;type: AttendanceType&lt;br/&gt;occurred_at: TIMESTAMP&lt;br/&gt;work_date: DATE&lt;br/&gt;UQ idempotency_key: TEXT&lt;br/&gt;created_at: TIMESTAMP&lt;br/&gt;&lt;br/&gt;UQ (employee_id, work_date, type)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacing=10;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="650" y="140" width="330" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="relation" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;startArrow=ERone;startFill=0;endFill=0;" edge="1" parent="1" source="employees" target="attendance">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note" value="Bounded context: employee authentication and attendance writes" style="shape=note;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="330" y="500" width="440" height="90" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

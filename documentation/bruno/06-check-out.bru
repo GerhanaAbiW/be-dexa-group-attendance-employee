@@ -1,0 +1,23 @@
+meta {
+  name: Check Out
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/attendances/check-out
+  body: json
+  auth: bearer
+}
+
+headers {
+  Idempotency-Key: {{$guid}}
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {}
+}

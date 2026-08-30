@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AttendanceType {
+  CHECK_IN
+  CHECK_OUT
+}
+
+model Employee {
+  id           String       @id @default(uuid()) @db.Uuid
+  email        String       @unique
+  passwordHash String       @map("password_hash")
+  name         String
+  position     String
+  phoneNumber  String?      @map("phone_number")
+  photoUrl     String?      @map("photo_url")
+  isActive     Boolean      @default(true) @map("is_active")
+  attendances  Attendance[]
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  @@map("employees")
+}
+
+model Attendance {
+  id             String         @id @default(uuid()) @db.Uuid
+  employeeId     String         @map("employee_id") @db.Uuid
+  type           AttendanceType
+  occurredAt     DateTime       @map("occurred_at")
+  workDate       DateTime       @map("work_date") @db.Date
+  idempotencyKey String         @unique @map("idempotency_key")
+  employee       Employee       @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  createdAt      DateTime       @default(now()) @map("created_at")
+
+  @@unique([employeeId, workDate, type])
+  @@index([employeeId, workDate])
+  @@map("attendance_records")
+}

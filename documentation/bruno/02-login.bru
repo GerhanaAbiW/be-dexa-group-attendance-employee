@@ -1,0 +1,22 @@
+meta {
+  name: Login Employee
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "employee@dexagroup.com",
+    "password": "Employee123!"
+  }
+}
+
+script:post-response {
+  if (res.status === 200) bru.setEnvVar("accessToken", res.body.accessToken);
+}

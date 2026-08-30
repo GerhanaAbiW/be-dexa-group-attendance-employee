@@ -1,0 +1,23 @@
+meta {
+  name: Check In
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/attendances/check-in
+  body: json
+  auth: bearer
+}
+
+headers {
+  Idempotency-Key: {{$guid}}
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {}
+}
