@@ -94,8 +94,29 @@ Konfigurasi utama berada di `.env`:
 | `RMQ_ATTENDANCE_QUEUE` | Queue event yang dikonsumsi attendance. |
 | `RMQ_MONITORING_QUEUE` | Queue tujuan event monitoring. |
 | `CORS_ORIGINS` | Daftar origin frontend, dipisahkan dengan koma. |
+| `FIREBASE_PROJECT_ID` | Firebase project ID untuk penyimpanan foto profil. |
+| `FIREBASE_STORAGE_BUCKET` | Nama bucket Firebase Storage, misalnya `project-id.firebasestorage.app`. |
+| `FIREBASE_SERVICE_ACCOUNT_BASE64` | Isi file service-account Firebase dalam format Base64. |
 
 Jangan commit file `.env` atau credential production.
+
+### Konfigurasi Firebase Storage
+
+Unduh service-account JSON dari Firebase Console, lalu konversi ke Base64 di PowerShell:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\secure\firebase-service-account.json"))
+```
+
+Masukkan project, bucket, dan hasil Base64 ke `.env`:
+
+```dotenv
+FIREBASE_PROJECT_ID=nama-project-firebase
+FIREBASE_STORAGE_BUCKET=nama-project-firebase.firebasestorage.app
+FIREBASE_SERVICE_ACCOUNT_BASE64=hasil-base64-tanpa-tanda-kutip
+```
+
+Service account harus memiliki izin menulis objek ke Firebase Storage. Upload foto akan mengembalikan `503` dengan pesan konfigurasi jika bucket belum diatur.
 
 ## Endpoint utama
 
@@ -104,12 +125,50 @@ Jangan commit file `.env` atau credential production.
 | `GET` | `/api/v1/health` | Status API dan database. |
 | `POST` | `/api/v1/auth/login` | Login karyawan. |
 | `GET` | `/api/v1/profile` | Profil karyawan yang login. |
-| `PATCH` | `/api/v1/profile` | Ubah foto, nomor telepon, atau password. |
+| `PATCH` | `/api/v1/profile` | Multipart untuk mengubah email, nama, nomor telepon, dan/atau upload foto. |
+| `PATCH` | `/api/v1/profile/password` | Ganti password dengan old, new, dan confirm password. |
 | `POST` | `/api/v1/attendances/check-in` | Absen masuk. |
 | `POST` | `/api/v1/attendances/check-out` | Absen pulang. |
-| `GET` | `/api/v1/attendances/summary` | Summary absensi berdasarkan date range. |
+| `GET` | `/api/v1/attendances/summary` | Summary absensi berdasarkan date range dengan pagination. |
 
 Endpoint selain health dan login membutuhkan Bearer token. Untuk retry absen yang aman, kirim UUID yang sama melalui header `Idempotency-Key`.
+
+### Kontrak update profil
+
+Kirim `multipart/form-data` ke `PATCH /api/v1/profile`. Semua field opsional, tetapi minimal satu perubahan wajib dikirim:
+
+| Field | Tipe | Keterangan |
+| --- | --- | --- |
+| `email` | text | Email baru dan harus unik. |
+| `name` | text | Nama karyawan, 2-100 karakter. |
+| `phoneNumber` | text | Nomor telepon Indonesia. |
+| `photo` | file | Hanya PNG, JPG, atau JPEG; maksimal 5 MB. |
+
+File foto diunggah oleh backend ke Firebase Storage. Nilai `photoUrl` pada respons dan `GET /api/v1/profile` adalah link unduhan Firebase, sehingga frontend tidak perlu mengunggah file langsung ke Firebase.
+
+### Kontrak ganti password
+
+Kirim JSON ke `PATCH /api/v1/profile/password`:
+
+```json
+{
+  "oldPassword": "Employee123!",
+  "newPassword": "Employee456!",
+  "confirmPassword": "Employee456!"
+}
+```
+
+Ketiga field wajib diisi, minimal 8 karakter dan maksimal 72 karakter. `confirmPassword` harus sama dengan `newPassword`, sedangkan password baru harus berbeda dari password lama.
+
+### Pagination summary
+
+Contoh request:
+
+```text
+GET /api/v1/attendances/summary?from=2026-08-01&to=2026-08-31&page=1&limit=10
+```
+
+`page` memiliki default `1`, sedangkan `limit` default `10` dan maksimum `100`. Data diurutkan dari tanggal terbaru. Respons menyertakan `pagination.page`, `limit`, `total`, `totalPages`, `hasNextPage`, dan `hasPreviousPage`.
 
 ## Swagger, OpenAPI, dan frontend code generation
 
@@ -133,6 +192,7 @@ npx orval --input "..\be-dexa-group-attendance-employee\documentation\openapi.js
 2. Pilih folder `documentation/bruno`.
 3. Aktifkan environment `local`.
 4. Jalankan request **Login Employee** terlebih dahulu. Script collection otomatis menyimpan `accessToken`.
+5. Pada request **Update Profile**, aktifkan field `photo` yang diawali `~` dan pilih file lokal jika ingin menguji upload foto.
 
 ## Perintah development
 

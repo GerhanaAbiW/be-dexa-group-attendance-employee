@@ -6,7 +6,7 @@ meta {
 
 patch {
   url: {{baseUrl}}/api/v1/profile
-  body: json
+  body: multipartForm
   auth: bearer
 }
 
@@ -14,9 +14,9 @@ auth:bearer {
   token: {{accessToken}}
 }
 
-body:json {
-  {
-    "phoneNumber": "081234567891",
-    "photoUrl": "https://images.example.com/employee.jpg"
-  }
+body:multipart-form {
+  email: employee@dexagroup.com
+  name: Budi Santoso
+  phoneNumber: 081234567891
+  ~photo: @file(C:\path\to\profile.jpg)
 }

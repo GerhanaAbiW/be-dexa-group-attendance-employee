@@ -35,10 +35,25 @@ export class GetAttendanceSummaryUseCase {
       else day.checkOut = item.occurredAt;
       days.set(date, day);
     }
+    const allItems = [...days.values()].sort((left, right) => right.date.localeCompare(left.date));
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+    const total = allItems.length;
+    const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
+    const offset = (page - 1) * limit;
+
     return {
       from: from.toISOString().slice(0, 10),
       to: to.toISOString().slice(0, 10),
-      items: [...days.values()],
+      items: allItems.slice(offset, offset + limit),
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1 && total > 0,
+      },
     };
   }
 

@@ -4,6 +4,8 @@
 
 Service ini memiliki database `dexa_attendance` sendiri dan bertanggung jawab pada kredensial karyawan serta pencatatan absensi. Master karyawan berasal dari monitoring service lewat queue `attendance.events`.
 
+Foto profil diterima sebagai multipart file pada presentation layer, divalidasi sebagai PNG/JPG/JPEG, lalu application layer mengakses port `ProfilePhotoStorage`. Implementasi infrastrukturnya mengunggah file ke Firebase Storage dan hanya menyimpan URL unduhan pada kolom `employees.photo_url`.
+
 ## Event RabbitMQ
 
 ### Dikonsumsi

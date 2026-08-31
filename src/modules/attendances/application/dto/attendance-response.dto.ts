@@ -27,6 +27,21 @@ export class AttendanceSummaryItemDto {
   checkOut: string | null;
 }
 
+export class AttendancePaginationMetaDto {
+  @ApiProperty({ example: 1 })
+  page: number;
+  @ApiProperty({ example: 10 })
+  limit: number;
+  @ApiProperty({ example: 22 })
+  total: number;
+  @ApiProperty({ example: 3 })
+  totalPages: number;
+  @ApiProperty({ example: true })
+  hasNextPage: boolean;
+  @ApiProperty({ example: false })
+  hasPreviousPage: boolean;
+}
+
 export class AttendanceSummaryResponseDto {
   @ApiProperty({ format: 'date' })
   from: string;
@@ -34,4 +49,6 @@ export class AttendanceSummaryResponseDto {
   to: string;
   @ApiProperty({ type: [AttendanceSummaryItemDto] })
   items: AttendanceSummaryItemDto[];
+  @ApiProperty({ type: AttendancePaginationMetaDto })
+  pagination: AttendancePaginationMetaDto;
 }

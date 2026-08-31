@@ -62,7 +62,9 @@ export class AttendancesController {
   }
 
   @Get('summary')
-  @ApiOperation({ summary: 'Summary absensi; default awal bulan sampai hari ini' })
+  @ApiOperation({
+    summary: 'Summary absensi dengan pagination; default awal bulan sampai hari ini',
+  })
   @ApiOkResponse({ type: AttendanceSummaryResponseDto })
   getSummary(@CurrentUser() user: AuthUser, @Query() query: AttendanceSummaryQueryDto) {
     return this.summary.execute(user.id, query);

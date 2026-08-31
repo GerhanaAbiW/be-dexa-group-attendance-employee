@@ -23,9 +23,13 @@ export class PrismaEmployeeRepository implements EmployeeRepository {
 
   async updateProfile(
     id: string,
-    data: { phoneNumber?: string; photoUrl?: string; passwordHash?: string },
+    data: { email?: string; name?: string; phoneNumber?: string; photoUrl?: string },
   ) {
     return this.toDomain(await this.prisma.employee.update({ where: { id }, data }));
+  }
+
+  async updatePassword(id: string, passwordHash: string) {
+    await this.prisma.employee.update({ where: { id }, data: { passwordHash } });
   }
 
   async sync(data: SyncEmployeeInput) {

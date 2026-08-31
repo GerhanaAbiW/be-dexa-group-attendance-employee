@@ -1,25 +1,32 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsPhoneNumber, IsString, IsUrl, MinLength, ValidateIf } from 'class-validator';
+import { Transform } from 'class-transformer';
+import {
+  IsEmail,
+  IsOptional,
+  IsPhoneNumber,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 export class UpdateProfileDto {
+  @ApiPropertyOptional({ example: 'employee@dexagroup.com' })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+  @IsOptional()
+  @IsEmail()
+  @MaxLength(320)
+  email?: string;
+
+  @ApiPropertyOptional({ example: 'Budi Santoso' })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(100)
+  name?: string;
+
   @ApiPropertyOptional({ example: '081234567890' })
   @IsOptional()
   @IsPhoneNumber('ID')
   phoneNumber?: string;
-
-  @ApiPropertyOptional({ example: 'https://cdn.example.com/employees/photo.jpg' })
-  @IsOptional()
-  @IsUrl({ protocols: ['https'], require_protocol: true })
-  photoUrl?: string;
-
-  @ApiPropertyOptional({ minLength: 8 })
-  @IsOptional()
-  @IsString()
-  @MinLength(8)
-  newPassword?: string;
-
-  @ApiPropertyOptional({ description: 'Wajib jika newPassword dikirim' })
-  @ValidateIf((dto: UpdateProfileDto) => dto.newPassword !== undefined)
-  @IsString()
-  currentPassword?: string;
 }

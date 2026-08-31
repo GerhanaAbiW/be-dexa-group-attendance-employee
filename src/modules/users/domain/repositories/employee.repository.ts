@@ -18,7 +18,8 @@ export interface EmployeeRepository {
   findByEmail(email: string): Promise<Employee | null>;
   updateProfile(
     id: string,
-    data: { phoneNumber?: string; photoUrl?: string; passwordHash?: string },
+    data: { email?: string; name?: string; phoneNumber?: string; photoUrl?: string },
   ): Promise<Employee>;
+  updatePassword(id: string, passwordHash: string): Promise<void>;
   sync(data: SyncEmployeeInput): Promise<Employee>;
 }

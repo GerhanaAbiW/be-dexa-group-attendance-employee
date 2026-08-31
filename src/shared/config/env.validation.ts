@@ -11,6 +11,9 @@ const schema = Joi.object({
   RMQ_ATTENDANCE_QUEUE: Joi.string().default('attendance.events'),
   RMQ_MONITORING_QUEUE: Joi.string().default('monitoring.events'),
   CORS_ORIGINS: Joi.string().default('http://localhost:3000,http://localhost:5173'),
+  FIREBASE_PROJECT_ID: Joi.string().allow('').optional(),
+  FIREBASE_STORAGE_BUCKET: Joi.string().allow('').optional(),
+  FIREBASE_SERVICE_ACCOUNT_BASE64: Joi.string().allow('').optional(),
 });
 
 export function validateEnvironment(config: Record<string, unknown>) {

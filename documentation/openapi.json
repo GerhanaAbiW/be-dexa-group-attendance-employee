@@ -89,9 +89,29 @@
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateProfileDto"
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "employee@dexagroup.com"
+                  },
+                  "name": {
+                    "type": "string",
+                    "example": "Budi Santoso"
+                  },
+                  "phoneNumber": {
+                    "type": "string",
+                    "example": "081234567890"
+                  },
+                  "photo": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "File PNG, JPG, atau JPEG; maksimal 5 MB"
+                  }
+                }
               }
             }
           }
@@ -113,7 +133,46 @@
             "bearer": []
           }
         ],
-        "summary": "Ubah foto, nomor handphone, atau password",
+        "summary": "Ubah email, nama, nomor handphone, atau unggah foto profil",
+        "tags": [
+          "profile"
+        ]
+      }
+    },
+    "/api/v1/profile/password": {
+      "patch": {
+        "operationId": "ProfileController_updatePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "message": "Password berhasil diperbarui"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ganti password menggunakan password lama dan konfirmasi password baru",
         "tags": [
           "profile"
         ]
@@ -252,6 +311,29 @@
               "example": "2026-08-29",
               "type": "string"
             }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
           }
         ],
         "responses": {
@@ -271,7 +353,7 @@
             "bearer": []
           }
         ],
-        "summary": "Summary absensi; default awal bulan sampai hari ini",
+        "summary": "Summary absensi dengan pagination; default awal bulan sampai hari ini",
         "tags": [
           "attendances"
         ]
@@ -394,26 +476,30 @@
           "employee"
         ]
       },
-      "UpdateProfileDto": {
+      "ChangePasswordDto": {
         "type": "object",
         "properties": {
-          "phoneNumber": {
+          "oldPassword": {
             "type": "string",
-            "example": "081234567890"
-          },
-          "photoUrl": {
-            "type": "string",
-            "example": "https://cdn.example.com/employees/photo.jpg"
+            "minLength": 8,
+            "example": "Employee123!"
           },
           "newPassword": {
             "type": "string",
-            "minLength": 8
+            "minLength": 8,
+            "example": "Employee456!"
           },
-          "currentPassword": {
+          "confirmPassword": {
             "type": "string",
-            "description": "Wajib jika newPassword dikirim"
+            "minLength": 8,
+            "example": "Employee456!"
           }
-        }
+        },
+        "required": [
+          "oldPassword",
+          "newPassword",
+          "confirmPassword"
+        ]
       },
       "RecordAttendanceDto": {
         "type": "object",
@@ -493,6 +579,43 @@
           "checkOut"
         ]
       },
+      "AttendancePaginationMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "limit": {
+            "type": "number",
+            "example": 10
+          },
+          "total": {
+            "type": "number",
+            "example": 22
+          },
+          "totalPages": {
+            "type": "number",
+            "example": 3
+          },
+          "hasNextPage": {
+            "type": "boolean",
+            "example": true
+          },
+          "hasPreviousPage": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages",
+          "hasNextPage",
+          "hasPreviousPage"
+        ]
+      },
       "AttendanceSummaryResponseDto": {
         "type": "object",
         "properties": {
@@ -509,12 +632,16 @@
             "items": {
               "$ref": "#/components/schemas/AttendanceSummaryItemDto"
             }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/AttendancePaginationMetaDto"
           }
         },
         "required": [
           "from",
           "to",
-          "items"
+          "items",
+          "pagination"
         ]
       }
     }
